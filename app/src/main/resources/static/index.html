@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Clinic | Care portal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f6f7;color:#112f3a;font:16px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif}header,footer,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}header{background:white;border-bottom:1px solid #d9e6e7;padding:17px 6%}strong{display:flex;align-items:center;gap:10px;font-size:22px;letter-spacing:-.7px}strong b{background:#08746b;color:white;border-radius:12px;font-size:28px;width:39px;text-align:center;line-height:39px}main,footer{width:min(1060px,90%);margin:5vh auto}section,article{background:white;border:1px solid #dce7eb;border-radius:20px;padding:32px}section{box-shadow:0 12px 32px #13364508}#gate{display:grid;grid-template-columns:1fr 1.05fr;padding:0;overflow:hidden}aside{background:linear-gradient(140deg,#09364a,#066964);padding:46px;color:white;display:flex;flex-direction:column;justify-content:center}aside p{color:#d5f4ee}aside svg{width:100%;max-height:200px;margin-top:18px}#entry{padding:44px}nav{background:#edf4f4;padding:4px;gap:3px;border-radius:12px;margin-bottom:26px}button,input,select{font:inherit;border-radius:10px;padding:12px 14px;border:1px solid #cedde1;background:white;color:inherit;min-width:0}button{cursor:pointer;background:#076e65;color:white;border:none;font-weight:600;font-size:15px}button:hover{filter:brightness(.92)}nav button{flex:1;color:#506572;background:transparent}nav .current{background:white;color:#066358;box-shadow:0 1px 6px #083a421c}h1,h2,h3,p{margin:0 0 10px}h1{font-size:clamp(28px,4vw,42px);line-height:1.15;letter-spacing:-1.3px}h2{font-size:29px;letter-spacing:-.8px}p,footer,small{color:#526b78}small,footer{font-size:13px}label{display:grid;gap:6px;font-size:14px;font-weight:600;margin:14px 0}input,select{width:100%;font-weight:400;font-size:16px}form>button{width:100%;margin-top:12px}em{font:600 12px/1.5 Arial;color:#09665d;background:#def4ee;padding:6px 12px;border-radius:22px}aside small{color:#96e5d9;font-weight:bold;letter-spacing:2px;margin-bottom:18px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:14px;margin-top:18px}article{padding:21px;background:#f8fbfc}article h3{margin:10px 0 3px}#notice{font-weight:600;color:#09665d;margin-top:14px}#notice.error{color:#ab283b}[hidden]{display:none!important}.row{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.line input{flex:1}#workspace h2{margin:12px 0 22px}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:15px 10px;border-bottom:1px solid #dce7eb}th{color:#536c75;background:#eff6f6;font-size:13px}.scroll{overflow:auto}#role{display:flex;gap:10px;align-items:center}#out{padding:8px 12px}
+@media(max-width:750px){#gate,.row{grid-template-columns:1fr}aside svg,aside p,header em{display:none}#entry,aside,section{padding:22px}main{margin:20px auto}aside small{margin-bottom:8px}nav button{padding:10px 5px}footer{flex-wrap:wrap}}
+</style></head><body>
+<header><strong><b>+</b> Smart Clinic</strong><div id="role"><em id="badge">Clinic management system</em><button hidden id="out">Sign out</button></div></header>
+<main><section id="gate"><aside><small>SMART CLINIC &nbsp; / &nbsp; CARE PORTAL</small><h1 id="welcome"></h1><p id="intro"></p>
+<svg viewBox="0 0 380 180" fill="none" aria-hidden="true"><circle cx="190" cy="91" r="86" fill="#7debd3" opacity=".1"/><rect x="82" y="33" width="216" height="133" rx="17" fill="#ffffff" opacity=".95"/><path d="M82 68h216" stroke="#c8e3df" stroke-width="2"/><path d="M118 22v23m144-23v23" stroke="#81e4d2" stroke-width="10" stroke-linecap="round"/><path d="M20 114h102l18-17 22 39 27-59 23 45 15-8h133" stroke="#3fceaf" stroke-width="6" stroke-linejoin="round"/><circle cx="303" cy="135" r="34" fill="#ffcd89"/><path d="M286 135h34m-17-17v34" stroke="#154a52" stroke-width="8" stroke-linecap="round"/></svg></aside>
+<div id="entry"><nav id="tabs"></nav><h2 id="heading"></h2><p>Sign in with your clinic account.</p><form id="login"><label>Email address<input name="email" type="email" required placeholder="you@example.com" autocomplete="username"></label><label>Password<input type="password" name="password" required placeholder="Enter password" autocomplete="current-password"></label><button>Sign in →</button></form></div></section>
+<section id="workspace" hidden></section><p id="notice" role="status"></p></main>
+<footer><span>Smart Clinic Management System</span><span>Training environment · Synthetic records only</span></footer>
+<script>
+const $=id=>document.getElementById(id),data=f=>Object.fromEntries(new FormData(f));
+let role,token;
+const portals={admin:['Manage your clinical team.','Add doctors and organize specialist availability.'],doctor:['Your schedule at a glance.','Review patient appointments and plan your day.'],patient:['Plan your next visit.','Find a doctor and manage your upcoming appointments.']};
+const title=s=>s[0].toUpperCase()+s.slice(1);
+function pick(r){
+ role=r;$('login').reset();$('notice').textContent='';
+ $('welcome').textContent=portals[r][0];$('intro').textContent=portals[r][1];
+ $('heading').textContent=title(r)+' portal login';
+ for(const b of $('tabs').children)b.className=b.textContent===title(r)?'current':'';
+}
+for(const r in portals){const b=document.createElement('button');b.textContent=title(r);b.onclick=()=>pick(r);$('tabs').append(b)}
+pick('admin');
+function notify(msg,error=false){$('notice').className=error?'error':'';$('notice').textContent=msg}
+async function api(path,body,method=body?'POST':'GET'){
+ const resp=await fetch('/api/'+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined});
+ if(!resp.ok)throw Error(({401:'Check your credentials or sign in again.',409:'Account or appointment already exists.',400:'Check the fields and the selected time.'})[resp.status]||'Request failed. Please try again.');
+ return resp.status===204?null:resp.json();
+}
+function handle(id,fn){
+ $(id).onsubmit=async e=>{e.preventDefault();notify('');try{await fn(data(e.target))}catch(err){notify(err.message,true)}};
+}
+$('out').onclick=()=>location.reload();
+const w=$('workspace');
+function text(parent,tag,value){const el=document.createElement(tag);el.textContent=value;parent.append(el);return el}
+async function schedule(){
+ const visits=await api('appointments'+(role==='doctor'&&$('day').value?'?date='+$('day').value:''));
+ $('rows').replaceChildren();
+ for(const v of visits){
+ const row=text($('rows'),'tr','');
+ for(const val of [v.appointmentTime.slice(0,10),v.appointmentTime.slice(11,16),role==='doctor'?v.patient.name:'Dr. '+v.doctor.name,v.doctor.specialty])text(row,'td',val);
+ if(role==='patient'){const btn=text(text(row,'td',''),'button','Cancel');btn.onclick=async()=>{if(confirm('Cancel this appointment?'))try{await api('appointments/'+v.id,null,'DELETE');await schedule()}catch(err){notify(err.message,true)}}}
+ }
+ $('count').textContent=visits.length+' appointments';
+}
+async function find(){
+ const doctors=await api('doctors?name='+encodeURIComponent($('term').value));
+ $('cards').replaceChildren();
+ if(!doctors.length)text($('cards'),'p','No doctors found.');
+ for(const d of doctors){
+ const c=text($('cards'),'article','');text(c,'em',d.specialty);text(c,'h3','Dr. '+d.name);
+ text(c,'p','Office hours · '+d.availableTimes.slice().sort().join(' / '));
+ const form=text(c,'form','');form.innerHTML='<label>Visit date<input required type="date"></label><label>Time<select required></select></label><button>Book visit</button>';
+ const date=form.querySelector('input'),select=form.querySelector('select');
+ date.onchange=async()=>{select.replaceChildren();if(!date.value)return;try{const res=await api('doctors/'+d.id+'/availability/'+date.value);res.availableTimes.forEach(t=>select.add(new Option(t,t)));if(!select.length)notify('No open slots on this day.')}catch(err){notify(err.message,true)}};
+ form.onsubmit=async e=>{e.preventDefault();try{await api('appointments',{doctorId:d.id,appointmentTime:date.value+'T'+select.value+':00'});await schedule();await date.onchange();notify('Appointment booked.')}catch(err){notify(err.message,true)}};
+ }
+}
+handle('login',async v=>{
+ const auth=await api('login',{...v,role});token=auth.token;role=auth.role;
+ $('badge').textContent=title(role)+' portal';$('out').hidden=false;$('login').reset();$('gate').hidden=true;w.hidden=false;
+ if(role==='admin'){
+ w.innerHTML='<em>Admin portal</em><h2>Add a doctor</h2><p>Register a provider and set their daily appointment slots.</p><form id="create"><div class="row"><label>Full name<input required name="name"></label><label>Specialty<input required name="specialty"></label><label>Email address<input type="email" name="email" required></label><label>Initial password<input type="password" minlength="8" name="password" required></label></div><label>Available times, separated by commas<input name="availableTimes" required placeholder="09:00, 11:00, 15:00"></label><button>Add doctor</button></form><div id="result"></div>';
+ handle('create',async x=>{x.availableTimes=x.availableTimes.split(',').map(t=>t.trim());const d=await api('doctors',x);$('create').reset();$('result').replaceChildren();text($('result'),'h3','Dr. '+d.name+' added · '+d.specialty);notify('Doctor registered successfully.')});return
+ }
+ const doc=role==='doctor';
+ w.innerHTML=(doc?'<em>Doctor portal</em><h2>Patient appointments</h2><label>Filter by date<input type="date" id="day"></label>':'<em>Patient portal</em><h2>Find a doctor</h2><form id="search"><div class="line"><input id="term" aria-label="Doctor name" placeholder="Search by name"><button>Search</button></div></form><div id="cards" class="cards"></div><h2>My appointments</h2>')+
+ '<p id="count"></p><div class="scroll"><table><thead><tr><th>Date</th><th>Time</th><th>'+(doc?'Patient':'Doctor')+'</th><th>Specialty</th>'+(doc?'':'<th>Action</th>')+'</tr></thead><tbody id="rows"></tbody></table></div>';
+ if(doc)$('day').onchange=()=>schedule().catch(e=>notify(e.message,true));else{handle('search',find);await find()}
+ await schedule();
+});
+</script></body></html>
